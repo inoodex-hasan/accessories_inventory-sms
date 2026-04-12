@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Apr 01, 2026 at 11:34 AM
+-- Generation Time: Apr 12, 2026 at 07:19 AM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.26
 
@@ -133,6 +133,13 @@ CREATE TABLE `bills` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `bills`
+--
+
+INSERT INTO `bills` (`id`, `bill_number`, `reference_number`, `sale_id`, `customer_id`, `client_id`, `type`, `work_order_number`, `bill_date`, `bank_detail_id`, `company_detail_id`, `terms_conditions`, `subject`, `attention_to`, `designation`, `subtotal`, `total_amount`, `notes`, `created_at`, `updated_at`) VALUES
+(1, 'BILL-20260412-0001', 'BIL-20260412-123410', 5, 7, NULL, 'sale', NULL, '2026-04-12', 1, 4, 'The products come with a 1-year limited warranty. Please note that the warranty does not cover physical damage or burn cases.\r\nThe delivered products & accessories will not be changeable after use.\r\n The party will pay by Cash/ an account Payee Cheque/DD/Pay Order in favor of our company with a work order.\r\nGovt. VAT & TAX: Prices are including of all kinds of TAX & VAT as per government rule.', 'Bill for Supplying of Products/Services', 'Mr. Kamal', 'Chairman', 1500.00, 1500.00, NULL, '2026-04-12 06:35:17', '2026-04-12 06:35:17');
+
 -- --------------------------------------------------------
 
 --
@@ -149,6 +156,13 @@ CREATE TABLE `bill_items` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `bill_items`
+--
+
+INSERT INTO `bill_items` (`id`, `bill_id`, `description`, `quantity`, `unit_price`, `total`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Laser printer', 1, 1500.00, 1500.00, '2026-04-12 06:35:17', '2026-04-12 06:35:17');
 
 -- --------------------------------------------------------
 
@@ -209,7 +223,7 @@ INSERT INTO `brands` (`id`, `name`, `status`, `created_at`, `updated_at`, `delet
 (19, 'TOSHIBAH', 1, '2026-02-15 11:12:55', '2026-02-15 11:12:55', NULL),
 (20, 'TXRUI', 1, '2026-02-15 11:13:14', '2026-02-15 11:13:14', NULL),
 (21, 'ADATA', 1, '2026-02-15 11:13:24', '2026-02-15 11:13:24', NULL),
-(22, 'TWINMOS', 1, '2026-02-15 11:13:43', '2026-02-15 11:13:43', NULL),
+(22, 'TWINMOS', 1, '2026-02-15 11:13:43', '2026-04-12 05:01:05', NULL),
 (23, 'APACER', 1, '2026-02-15 11:14:25', '2026-02-15 11:14:25', NULL),
 (24, 'KINGTON', 1, '2026-02-15 11:14:51', '2026-02-15 11:14:51', NULL),
 (25, 'TPLINK', 1, '2026-02-15 11:15:13', '2026-02-15 11:15:13', NULL),
@@ -374,7 +388,34 @@ CREATE TABLE `customers` (
 
 INSERT INTO `customers` (`id`, `name`, `country_code`, `phone`, `email`, `email_verified_at`, `address`, `images`, `verification_code`, `is_verified`, `billing_address`, `shipping_address`, `status`, `remember_token`, `created_at`, `updated_at`) VALUES
 (6, 'UTTARA COMPUTER', NULL, '01714821581', NULL, NULL, 'sgc', NULL, NULL, 0, NULL, NULL, '1', NULL, '2026-02-15 11:01:44', '2026-02-15 11:01:44'),
-(7, 'Ibrahim Hosain', NULL, '54764878788', NULL, NULL, 'Dhaka', NULL, NULL, 0, NULL, NULL, '1', NULL, '2026-02-20 11:37:41', '2026-02-20 11:37:41');
+(7, 'Ibrahim Hosain', NULL, '54764878788', NULL, NULL, 'Dhaka', NULL, NULL, 0, NULL, NULL, '1', NULL, '2026-02-20 11:37:41', '2026-02-20 11:37:41'),
+(8, 'Md Hasan', NULL, '01234567890', NULL, NULL, 'Mirpur', NULL, NULL, 0, NULL, NULL, '1', NULL, '2026-04-12 06:51:53', '2026-04-12 06:51:53');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `daily_expense`
+--
+
+CREATE TABLE `daily_expense` (
+  `id` bigint UNSIGNED NOT NULL,
+  `date` date NOT NULL,
+  `user_id` bigint UNSIGNED DEFAULT NULL,
+  `employee_id` bigint UNSIGNED DEFAULT NULL,
+  `expense_category_id` bigint UNSIGNED DEFAULT NULL,
+  `amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `spend_method` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `remarks` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `daily_expense`
+--
+
+INSERT INTO `daily_expense` (`id`, `date`, `user_id`, `employee_id`, `expense_category_id`, `amount`, `spend_method`, `remarks`, `created_at`, `updated_at`) VALUES
+(1, '2026-04-12', 1, NULL, 1, 5000.00, 'cash', 'test', '2026-04-12 04:56:21', '2026-04-12 04:56:21');
 
 -- --------------------------------------------------------
 
@@ -423,6 +464,13 @@ CREATE TABLE `expense_categories` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `expense_categories`
+--
+
+INSERT INTO `expense_categories` (`id`, `name`, `status`, `created_at`, `updated_at`) VALUES
+(1, 'Office Rent', 1, '2026-04-12 04:47:15', '2026-04-12 04:47:15');
 
 -- --------------------------------------------------------
 
@@ -476,8 +524,8 @@ CREATE TABLE `inventories` (
 --
 
 INSERT INTO `inventories` (`id`, `product_id`, `opening_stock`, `current_stock`, `notes`, `created_at`, `updated_at`) VALUES
-(1, 15, 0, 10, NULL, '2026-02-28 08:18:53', '2026-02-28 08:18:53'),
-(2, 16, 0, 5, NULL, '2026-02-28 08:19:44', '2026-02-28 08:33:04');
+(1, 15, 0, 12, NULL, '2026-02-28 08:18:53', '2026-04-12 07:17:34'),
+(2, 16, 0, 11, NULL, '2026-02-28 08:19:44', '2026-04-12 07:16:36');
 
 -- --------------------------------------------------------
 
@@ -503,7 +551,9 @@ CREATE TABLE `inventory_items` (
 
 INSERT INTO `inventory_items` (`id`, `product_id`, `purchase_id`, `serial_number`, `barcode_data`, `unit_status`, `purchase_date`, `created_at`, `updated_at`) VALUES
 (1, 15, 2, '234500', NULL, 'in_stock', '2026-02-28', '2026-02-28 08:18:53', '2026-02-28 08:18:53'),
-(2, 16, 3, NULL, NULL, 'in_stock', '2026-02-28', '2026-02-28 08:19:44', '2026-02-28 08:19:44');
+(2, 16, 3, NULL, NULL, 'in_stock', '2026-02-28', '2026-02-28 08:19:44', '2026-02-28 08:19:44'),
+(3, 16, 4, NULL, NULL, 'in_stock', '2026-04-12', '2026-04-12 07:16:36', '2026-04-12 07:16:36'),
+(4, 15, 5, NULL, NULL, 'in_stock', '2026-04-12', '2026-04-12 07:17:34', '2026-04-12 07:17:34');
 
 -- --------------------------------------------------------
 
@@ -571,7 +621,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (47, '2026_02_28_000007_make_serial_and_barcode_nullable_in_inventory_items', 5),
 (48, '2026_03_09_000319_create_categories_table', 6),
 (49, '2026_03_09_001255_add_category_id_to_products_table', 7),
-(50, '2026_03_09_003857_create_sales_item_serials_table', 8);
+(50, '2026_03_09_003857_create_sales_item_serials_table', 8),
+(51, '2026_04_12_000001_create_daily_expense_table', 9);
 
 -- --------------------------------------------------------
 
@@ -783,7 +834,9 @@ CREATE TABLE `purchases` (
 
 INSERT INTO `purchases` (`id`, `purchase_no`, `product_id`, `vendor_id`, `quantity`, `unit_price`, `sub_price`, `discount`, `total_price`, `payment`, `payment_method`, `due`, `created_by`, `updated_by`, `created_at`, `updated_at`) VALUES
 (2, 'PUR-69A2A4ED62665', 15, 1, 1, 1500.00, 1500.00, 50.00, 1450.00, 1000.00, 'cash', 450.00, 1, NULL, '2026-02-28 08:18:53', '2026-02-28 08:18:53'),
-(3, 'PUR-69A2A520016DC', 16, 1, 1, 1500.00, 1500.00, 100.00, 1400.00, 1200.00, 'cash', 200.00, 1, NULL, '2026-02-28 08:19:44', '2026-02-28 08:19:44');
+(3, 'PUR-69A2A520016DC', 16, 1, 1, 1500.00, 1500.00, 100.00, 1400.00, 1200.00, 'cash', 200.00, 1, NULL, '2026-02-28 08:19:44', '2026-02-28 08:19:44'),
+(4, 'PUR-69DB46D49B5EE', 16, 3, 10, 1500.00, 15000.00, 1000.00, 14000.00, 10000.00, 'cash', 4000.00, 1, NULL, '2026-04-12 07:16:36', '2026-04-12 07:16:36'),
+(5, 'PUR-69DB470E8AB67', 15, 2, 10, 1500.00, 15000.00, 700.00, 14300.00, 8000.00, 'cash', 6300.00, 1, NULL, '2026-04-12 07:17:34', '2026-04-12 07:17:34');
 
 -- --------------------------------------------------------
 
@@ -810,7 +863,9 @@ CREATE TABLE `purchase_items` (
 
 INSERT INTO `purchase_items` (`id`, `purchase_id`, `product_id`, `qty`, `barcode_data`, `serial_number`, `unit_price`, `total_price`, `created_at`, `updated_at`) VALUES
 (2, 2, 15, 1, NULL, NULL, 1500.00, 1500.00, '2026-02-28 08:18:53', '2026-02-28 08:18:53'),
-(3, 3, 16, 1, NULL, NULL, 1500.00, 1500.00, '2026-02-28 08:19:44', '2026-02-28 08:19:44');
+(3, 3, 16, 1, NULL, NULL, 1500.00, 1500.00, '2026-02-28 08:19:44', '2026-02-28 08:19:44'),
+(4, 4, 16, 10, NULL, NULL, 1500.00, 15000.00, '2026-04-12 07:16:36', '2026-04-12 07:16:36'),
+(5, 5, 15, 10, NULL, NULL, 1500.00, 15000.00, '2026-04-12 07:17:34', '2026-04-12 07:17:34');
 
 -- --------------------------------------------------------
 
@@ -988,7 +1043,13 @@ CREATE TABLE `sales` (
 --
 
 INSERT INTO `sales` (`id`, `order_no`, `customer_id`, `product_id`, `qty`, `total`, `payble`, `bill`, `advanced_payment`, `due_payment`, `discount`, `sales_by`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'INV-69A2A8401468B', 6, 16, 1, 1450, 1400, 1450, 1400.00, 0.00, 50, '1', 'partial', '2026-02-28 08:33:04', '2026-02-28 08:44:19');
+(4, 'INV-69DB2C0F4F0CC', 7, 16, 1, 1500, 1400, 1500, 1000.00, 400.00, 100, '1', 'partial', '2026-04-12 05:22:23', '2026-04-12 05:22:23'),
+(5, 'INV-69DB3BE7ECF09', 7, 16, 1, 1500, 1500, 1500, 0.00, 1500.00, 0, '1', 'credit', '2026-04-12 06:29:59', '2026-04-12 06:29:59'),
+(6, 'INV-69DB4109CFC27', 8, 15, 1, 1500, 1450, 1500, 800.00, 650.00, 50, '1', 'partial', '2026-04-12 06:51:53', '2026-04-12 06:51:53'),
+(9, 'INV-69DB42F1134D7', 6, 15, 1, 1500, 1450, 1500, 1000.00, 450.00, 50, '1', 'partial', '2026-04-12 07:00:01', '2026-04-12 07:00:01'),
+(13, 'INV-69DB448B8C73E', 6, 15, 1, 1500, 1450, 1500, 1000.00, 450.00, 50, '1', 'partial', '2026-04-12 07:06:51', '2026-04-12 07:06:51'),
+(14, 'INV-69DB4573B78CB', 6, 15, 1, 1500, 1500, 1500, 0.00, 1500.00, 0, '1', 'credit', '2026-04-12 07:10:43', '2026-04-12 07:10:43'),
+(15, 'INV-69DB45DAC4A1F', 6, 16, 1, 1500, 1450, 1500, 800.00, 650.00, 50, '1', 'partial', '2026-04-12 07:12:26', '2026-04-12 07:12:26');
 
 -- --------------------------------------------------------
 
@@ -1013,7 +1074,19 @@ CREATE TABLE `sales_items` (
 --
 
 INSERT INTO `sales_items` (`id`, `order_id`, `product_id`, `unit_price`, `warranty`, `qty`, `total_price`, `created_at`, `updated_at`) VALUES
-(1, 1, 16, 1450, 365, 1, 1450, '2026-02-28 08:33:04', '2026-02-28 08:33:04');
+(1, 1, 16, 1450, 365, 1, 1450, '2026-02-28 08:33:04', '2026-02-28 08:33:04'),
+(2, 4, 16, 1500, 365, 1, 1500, '2026-04-12 05:22:23', '2026-04-12 05:22:23'),
+(3, 5, 16, 1500, 365, 1, 1500, '2026-04-12 06:30:00', '2026-04-12 06:30:00'),
+(4, 6, 15, 1500, 365, 1, 1500, '2026-04-12 06:51:53', '2026-04-12 06:51:53'),
+(5, 7, 16, 1500, 365, 1, 1500, '2026-04-12 06:55:27', '2026-04-12 06:55:27'),
+(6, 8, 15, 1500, 365, 1, 1500, '2026-04-12 06:56:16', '2026-04-12 06:56:16'),
+(7, 9, 15, 1500, 365, 1, 1500, '2026-04-12 07:00:01', '2026-04-12 07:00:01'),
+(8, 10, 15, 1500, 365, 1, 1500, '2026-04-12 07:01:28', '2026-04-12 07:01:28'),
+(9, 11, 15, 1500, 365, 1, 1500, '2026-04-12 07:02:38', '2026-04-12 07:02:38'),
+(10, 12, 15, 1500, 365, 1, 1500, '2026-04-12 07:04:09', '2026-04-12 07:04:09'),
+(11, 13, 15, 1500, 365, 1, 1500, '2026-04-12 07:06:51', '2026-04-12 07:06:51'),
+(12, 14, 15, 1500, 365, 1, 1500, '2026-04-12 07:10:43', '2026-04-12 07:10:43'),
+(13, 15, 16, 1500, 365, 1, 1500, '2026-04-12 07:12:26', '2026-04-12 07:12:26');
 
 -- --------------------------------------------------------
 
@@ -1079,7 +1152,9 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('1XsuMlNBucP6VWmaHPuUIcr3frJ89pc5dfS1KuZD', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:149.0) Gecko/20100101 Firefox/149.0', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiZmdIQjVMTVBVRXUzUnFlMk9iSkpEVk5DVFpoQmc5OEFtcEdJblVnRiI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjE6e3M6MzoidXJsIjtzOjM3OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvY29tcGFueS1kZXRhaWxzIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTt9', 1775043232);
+('OjPFqwJekbl9YkDgDdafoqV3wlI6ead82tJNdfFS', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:149.0) Gecko/20100101 Firefox/149.0', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiRGs0SXlEWDhUdUd0SklpRzZWYVhtQklGelIzNWptanY1NFk4UVV6SiI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjE6e3M6MzoidXJsIjtzOjM0OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYmlsbHMvY3JlYXRlIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTt9', 1775975049),
+('rKVWjnmMFsbAhAv6RalXkfC61rLXLNCx7C9iqp3q', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:149.0) Gecko/20100101 Firefox/149.0', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiSW04TzZDN1g5Q2NoWGd4YkdFYk5FRDVkeG44TVVNSW1KVVJsT25BWSI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjE6e3M6MzoidXJsIjtzOjIxOiJodHRwOi8vMTI3LjAuMC4xOjgwMDAiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO30=', 1775978363),
+('vZKxuDL7uA3X1NCvrH5dZcWdaxPIGLozaZRvXIY8', 1, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiS3hiQlNNRUdoV0tjVGU1M2NzbloxVU1EcjJwNHMyNGlOaGp5Q242MSI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjE6e3M6MzoidXJsIjtzOjM0OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvYmlsbHMvY3JlYXRlIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTt9', 1775975090);
 
 -- --------------------------------------------------------
 
@@ -1268,6 +1343,16 @@ ALTER TABLE `cost_categories`
 ALTER TABLE `customers`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `customers_email_unique` (`email`);
+
+--
+-- Indexes for table `daily_expense`
+--
+ALTER TABLE `daily_expense`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `daily_expense_date_index` (`date`),
+  ADD KEY `daily_expense_user_id_index` (`user_id`),
+  ADD KEY `daily_expense_employee_id_index` (`employee_id`),
+  ADD KEY `daily_expense_expense_category_id_index` (`expense_category_id`);
 
 --
 -- Indexes for table `daily_sales`
@@ -1539,13 +1624,13 @@ ALTER TABLE `bank_details`
 -- AUTO_INCREMENT for table `bills`
 --
 ALTER TABLE `bills`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `bill_items`
 --
 ALTER TABLE `bill_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `bookings`
@@ -1599,7 +1684,13 @@ ALTER TABLE `cost_categories`
 -- AUTO_INCREMENT for table `customers`
 --
 ALTER TABLE `customers`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT for table `daily_expense`
+--
+ALTER TABLE `daily_expense`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `daily_sales`
@@ -1617,7 +1708,7 @@ ALTER TABLE `districts`
 -- AUTO_INCREMENT for table `expense_categories`
 --
 ALTER TABLE `expense_categories`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `extras`
@@ -1641,13 +1732,13 @@ ALTER TABLE `inventories`
 -- AUTO_INCREMENT for table `inventory_items`
 --
 ALTER TABLE `inventory_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT for table `notifications`
@@ -1683,13 +1774,13 @@ ALTER TABLE `products`
 -- AUTO_INCREMENT for table `purchases`
 --
 ALTER TABLE `purchases`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `purchase_items`
 --
 ALTER TABLE `purchase_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `quotations`
@@ -1719,13 +1810,13 @@ ALTER TABLE `roles`
 -- AUTO_INCREMENT for table `sales`
 --
 ALTER TABLE `sales`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `sales_items`
 --
 ALTER TABLE `sales_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `sales_item_serials`
@@ -1788,6 +1879,13 @@ ALTER TABLE `challans`
 --
 ALTER TABLE `challan_items`
   ADD CONSTRAINT `challan_items_challan_id_foreign` FOREIGN KEY (`challan_id`) REFERENCES `challans` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `daily_expense`
+--
+ALTER TABLE `daily_expense`
+  ADD CONSTRAINT `daily_expense_expense_category_id_foreign` FOREIGN KEY (`expense_category_id`) REFERENCES `expense_categories` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `daily_expense_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `inventory_items`

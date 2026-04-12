@@ -63,7 +63,7 @@
         }
     </style>
 
-    <form action="{{ route('sales.store') }}" method="post" target="_blank" onsubmit="reloadAfterSubmit()">
+    <form action="{{ route('sales.store') }}" method="post" target="_blank" id="salesForm">
         @csrf
         <div class="content container-fluid pt-4">
             <div class="card mb-3">
@@ -117,7 +117,7 @@
                     </div> --}}
 
                     <!-- <div class="row mb-4">
-                                                                            <div class="col-md-4"> -->
+                                                                                            <div class="col-md-4"> -->
                     <div class="input-block mb-3">
                         <label class="form-label">Customer Type <span class="text-danger">*</span></label>
                         <div class="d-flex gap-3">
@@ -134,7 +134,7 @@
                         </div>
                     </div>
                     <!-- </div>
-                                                                        </div> -->
+                                                                                        </div> -->
 
                     <!-- New Client Form -->
                     <div id="newClientForm">
@@ -894,14 +894,13 @@
             // Initialize on page load
             toggleClientForms();
         });
-    </script>
 
-    <script>
-        function reloadAfterSubmit() {
+        // Reload page after form submission to clear all inputs
+        document.getElementById('salesForm').addEventListener('submit', function() {
             setTimeout(function() {
                 window.location.reload();
-            }, 500); // give it some time to finish submission
-        }
+            }, 1000); // Wait 1 second before reloading
+        });
     </script>
 
     <script>
@@ -956,7 +955,9 @@
             // 1. Product has serial numbers in inventory (checked via AJAX when quantity is entered)
             // 2. AND serial count doesn't match required quantity
             if (productHasSerialsInInventory === true && serialCount !== requiredQty) {
-                alert(`⚠️ Serial Numbers Required\n\nThis product has serial numbers in inventory.\nPlease select exactly ${requiredQty} serial number(s).\n\nSelected: ${serialCount}\nRequired: ${requiredQty}`);
+                alert(
+                    `⚠️ Serial Numbers Required\n\nThis product has serial numbers in inventory.\nPlease select exactly ${requiredQty} serial number(s).\n\nSelected: ${serialCount}\nRequired: ${requiredQty}`
+                );
                 openSerialModal(1);
                 return;
             }
@@ -1135,7 +1136,7 @@
 
             // Clear search input
             document.getElementById('serialSearchInput').value = '';
-            
+
             // Reset button visibility
             const confirmBtn = document.getElementById('modalConfirmBtn');
             const closeBtn = document.getElementById('modalCloseBtn');
@@ -1144,7 +1145,7 @@
                 confirmBtn.disabled = false;
                 confirmBtn.textContent = 'Confirm Selection';
             }
-            
+
             // Clear available serials - will be populated by AJAX
             availableSerials = [];
 
@@ -1155,14 +1156,14 @@
                 success: function(response) {
                     availableSerials = response.data || [];
                     productHasSerialsInInventory = (availableSerials.length > 0);
-                    
+
                     // Get previously selected serials for this item
                     selectedSerials = (document.getElementById('serial_numbers' + itemNumber).value || '')
                         .split(',').filter(s => s);
-                    
+
                     const confirmBtn = document.getElementById('modalConfirmBtn');
                     const closeBtn = document.getElementById('modalCloseBtn');
-                    
+
                     // Check if product has serial numbers in inventory
                     if (availableSerials.length === 0) {
                         // This product has NO serial numbers in inventory - can proceed without
@@ -1212,7 +1213,7 @@
                 error: function(xhr, status, error) {
                     availableSerials = [];
                     productHasSerialsInInventory = false;
-                    
+
                     // Show error message
                     document.getElementById('noSerialMessage').style.display = 'block';
                     document.getElementById('noSerialMessage').innerHTML = `
@@ -1232,7 +1233,7 @@
             });
 
             $('#serialNumberModal').modal('show');
-            
+
             // Mark that user has opened the serial modal
             serialModalOpened = true;
         }
@@ -1242,7 +1243,7 @@
             if (availableSerials.length === 0) {
                 return;
             }
-            
+
             const tbody = document.getElementById('serialNumbersTableBody');
             const searchTerm = document.getElementById('serialSearchInput').value.toLowerCase();
             const requiredQty = parseInt(document.getElementById('modalRequiredQty').textContent) || 0;
@@ -1328,13 +1329,13 @@
             const itemNumber = document.getElementById('modalItemNumber').value;
             const confirmBtn = document.getElementById('modalConfirmBtn');
             const closeBtn = document.getElementById('modalCloseBtn');
-            
+
             // If button says "Close", product has no serials - just close modal
             if (confirmBtn && confirmBtn.textContent.trim() === 'Close') {
                 $('#serialNumberModal').modal('hide');
                 return;
             }
-            
+
             const checkboxes = document.querySelectorAll('.serial-checkbox:checked');
             const requiredQty = parseInt(document.getElementById('modalRequiredQty').textContent) || 0;
 
@@ -1348,7 +1349,7 @@
 
             // Store selected serials
             document.getElementById('serial_numbers' + itemNumber).value = selectedSerials.join(',');
-            
+
             const serialCountDisplay = document.getElementById('serialCount' + itemNumber);
             if (selectedSerials.length > 0) {
                 serialCountDisplay.textContent = `Selected: ${selectedSerials.length} serial(s)`;
@@ -1365,17 +1366,17 @@
             const itemNumber = 1;
             const productId = document.getElementById('product' + itemNumber).value;
             const qty = parseInt(document.getElementById('qty' + itemNumber).value) || 0;
-            
+
             // Only check if product is selected and quantity > 0
             if (!productId || qty <= 0) {
                 return;
             }
-            
+
             // Only load once per product selection
             if (productHasSerialsInInventory !== null) {
                 return;
             }
-            
+
             // Load serial numbers to check if this product has serials
             $.ajax({
                 url: '/sales/serial-numbers/' + productId,

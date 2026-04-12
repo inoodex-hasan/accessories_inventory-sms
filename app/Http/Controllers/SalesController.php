@@ -388,8 +388,8 @@ class SalesController extends Controller
 
             DB::commit();
 
-            // Return to sales index page after successful sale
-            return redirect()->route('sales.index')
+            // Redirect to invoice page after successful sale
+            return redirect()->route('sales.invoice', $sale->id)
                 ->with('success', 'Sale created successfully! Invoice #' . $invoiceNumber);
 
         } catch (\Exception $e) {
@@ -567,7 +567,7 @@ class SalesController extends Controller
 
             DB::commit();
 
-            return redirect()->route('sales.index')->with('success', 'Sale updated successfully!');
+            return redirect()->route('sales.')->with('success', 'Sale updated successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with(['error' => $e->getMessage()]);

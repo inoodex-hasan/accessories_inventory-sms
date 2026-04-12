@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class DailyExpense extends Model
 {
     use HasFactory;
+
+    protected $table = 'daily_expense';
+
     protected $fillable = [
         'date',
         'user_id', 
@@ -23,10 +26,15 @@ class DailyExpense extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function employee()
+public function employee()
 {
     return $this->belongsTo(Employee::class, 'employee_id');
 }
+
+    public function expenseCategory()
+    {
+        return $this->belongsTo(ExpenseCategory::class, 'expense_category_id');
+    }
 
     
 }

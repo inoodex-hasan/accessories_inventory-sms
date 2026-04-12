@@ -24,18 +24,18 @@
     <div class="content container-fluid">
 
         <div class="row justify-content-center">
-            <div class="col-sm-10">
+            <div class="col-sm-12">
                 <!-- Page Header -->
                 <div class="page-header">
                     <div class="content-page-header d-flex justify-content-between align-items-center">
-                        <h5>All Project Costs</h5>
+                        <h5>Cost Category List</h5>
                         <div class="list-btn">
                             <ul class="filter-list mb-0">
-                                <li>
+                                {{-- <li>
                                     <a class="btn btn-primary" href="{{ route('project-costs.create') }}">
                                         <i class="fa fa-plus-circle me-2"></i> Add Cost
                                     </a>
-                                </li>
+                                </li> --}}
                             </ul>
                         </div>
                     </div>

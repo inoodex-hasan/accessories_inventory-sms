@@ -68,11 +68,11 @@
                 @can('Purchase Management')
                     <li class="menu-title "><span>Purchase Management</span></li>
                     <li class="">
-                        
+
                         <a href="{{ route('purchase.create') }}"
                             class="{{ Route::currentRouteName() == 'purchase.create' ? 'active' : '' }}"><i
                                 class="fe fe-shopping-bag"></i> <span>Make Purchase</span></a>
-                                <a href="{{ route('purchase.index') }}"
+                        <a href="{{ route('purchase.index') }}"
                             class="{{ Route::currentRouteName() == 'purchase.index' ? 'active' : '' }}"><i
                                 class="fe fe-clipboard"></i> <span> Purchase List</span></a>
                     </li>
@@ -145,6 +145,28 @@
                     </li>
                 @endcan
 
+                @can('Expense Management')
+                    <li class="menu-title"><span>Expense Management</span></li>
+                    <li>
+                        <a href="{{ route('expense-categories.create') }}"
+                            class="{{ Route::currentRouteName() == 'expense-categories.create' ? 'active' : '' }}">
+                            <i class="fe fe-plus-square"></i> <span>Add Expense Category</span>
+                        </a>
+                        <a href="{{ route('expense-categories.index') }}"
+                            class="{{ in_array(Route::currentRouteName(), ['expense-categories.index', 'expense-categories.edit']) ? 'active' : '' }}">
+                            <i class="fe fe-layers"></i> <span>Expense Categories</span>
+                        </a>
+                        <a href="{{ route('dailyExpenses.create') }}"
+                            class="{{ Route::currentRouteName() == 'dailyExpenses.create' ? 'active' : '' }}">
+                            <i class="fe fe-plus-circle"></i> <span>Add Expense</span>
+                        </a>
+                        <a href="{{ route('dailyExpenses.index') }}"
+                            class="{{ in_array(Route::currentRouteName(), ['dailyExpenses.index', 'dailyExpenses.edit']) ? 'active' : '' }}">
+                            <i class="fe fe-file-text"></i> <span>Expense List</span>
+                        </a>
+                    </li>
+                @endcan
+
                 {{-- @can('Employee Management')
                     <li class="menu-title "><span>Employee Management</span></li>
                     <li class="">
@@ -175,16 +197,23 @@
                     </li>
                 @endcan --}}
 
-               @can('Accounts Management')
+                @canany(['Accounts Management', 'Sales Management', 'Purchase Management', 'Expense Management'])
                     <li class="menu-title"><span>Accounts Management</span></li>
                     <li>
-                        
+                        <a href="{{ route('accounts.index') }}"
+                            class="{{ Route::currentRouteName() == 'accounts.index' ? 'active' : '' }}"><i
+                                class="fe fe-pie-chart"></i>
+                            <span>Accounts Overview</span></a>
+                    </li>
+                    <li>
+
                         <a href="{{ route('bank-details.index') }}"
-                            class="{{ Route::currentRouteName() == '' ? 'active' : '' }}"><i class="fe fe-credit-card"></i>
+                            class="{{ Route::currentRouteName() == '' ? 'active' : '' }}"><i
+                                class="fe fe-credit-card"></i>
                             <span>Bank Details</span></a>
 
                     </li>
-                @endcan
+                @endcanany
 
                 @can('Report Management')
                     <li class="menu-title "><span>Report Management</span></li>

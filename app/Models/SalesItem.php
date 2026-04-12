@@ -15,11 +15,6 @@ class SalesItem extends Model
         'qty',
         'total_price',
         'warranty',
-        'serial_numbers',
-    ];
-
-    protected $casts = [
-        'serial_numbers' => 'array',
     ];
 
     public function product()

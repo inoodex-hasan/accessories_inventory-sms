@@ -33,6 +33,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'Inventory Management', 'guard_name' => 'web'],
             ['name' => 'Expense Management', 'guard_name' => 'web'],
             ['name' => 'Report Management', 'guard_name' => 'web'],
+            ['name' => 'Accounts Management', 'guard_name' => 'web'],
         ];
 
         foreach ($permissions as $permission) {

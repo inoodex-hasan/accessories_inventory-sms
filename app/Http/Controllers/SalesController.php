@@ -327,13 +327,8 @@ class SalesController extends Controller
                     $purchasePrice = $product->latestPurchase->unit_price ?? 0;
                 }
 
-                // Calculate profit for this item
-                $profitPerUnit = $unitPrice - $purchasePrice;
-                $itemProfit = $profitPerUnit * $qty;
-
                 // Get serial numbers for this product (if any)
                 $productSerials = $serialNumbers[$index] ?? [];
-                $serialNumbersJson = !empty($productSerials) ? json_encode($productSerials) : null;
 
                 // Create Sale Item with warranty
                 $salesItem = SalesItem::create([
@@ -343,9 +338,6 @@ class SalesController extends Controller
                     'qty' => $qty,
                     'total_price' => $total,
                     'warranty' => $warranties[$productId] ?? 0,
-                    'purchase_price' => $purchasePrice,
-                    'profit' => $itemProfit,
-                    'serial_numbers' => $serialNumbersJson,
                 ]);
 
                 // If serial numbers are provided, link them to the sale

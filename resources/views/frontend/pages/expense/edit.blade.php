@@ -47,16 +47,21 @@
 
                         <div class="col-lg-4 col-md-6 col-sm-12">
                             <label>Employee</label>
-                            <select id="employeeSelect" class="form-control" name="employee_id" required>
+                            <select id="employeeSelect" class="form-control" name="employee_id">
                                 <option value="">Select Employee</option>
-                                @foreach ($employees as $emp)
-                                    <option value="{{ $emp->id }}"
-                                        {{ old('employee_id', $expense->employee_id) == $emp->id ? 'selected' : '' }}
-                                        data-basic_salary="{{ $emp->basic_salary }}">
-                                        {{ $emp->name }} ({{ $emp->employee_id }})
-                                    </option>
-                                @endforeach
+                                @if ($hasEmployeesTable)
+                                    @foreach ($employees as $emp)
+                                        <option value="{{ $emp->id }}"
+                                            {{ old('employee_id', $expense->employee_id) == $emp->id ? 'selected' : '' }}
+                                            data-basic_salary="{{ $emp->basic_salary }}">
+                                            {{ $emp->name }} ({{ $emp->employee_id }})
+                                        </option>
+                                    @endforeach
+                                @endif
                             </select>
+                            @unless ($hasEmployeesTable)
+                                <small class="text-muted">Employees table is not available, so this field is optional for now.</small>
+                            @endunless
                         </div>
 
                         <!-- Expense Category -->

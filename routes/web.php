@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\{
+    AccountsController,
     BillController, BrandController, ChallanController, CategoryController, ClientController,
     CostCategoryController, CustomerController, EmployeeController,
     EmployeeTaDaController, ExpenseCategoryController, ExpenseController,
@@ -134,6 +135,7 @@ Route::middleware(['auth', 'role:Super Admin'])->group(function () {
 
     Route::resource('bank-details', BankDetailController::class);
     Route::post('bank-details/{bankDetail}/set-default', [BankDetailController::class, 'setDefault'])->name('bank-details.set-default');
+    Route::get('accounts', [AccountsController::class, 'index'])->name('accounts.index');
     
     Route::resource('company-details', CompanyDetailController::class);
     Route::post('company-details/{companyDetail}/set-default', [CompanyDetailController::class, 'setDefault'])->name('company-details.set-default');

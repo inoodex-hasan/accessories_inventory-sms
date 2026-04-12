@@ -48,7 +48,7 @@
 
                                     </div>
 
-                                    <div class="col-lg-4 col-md-6 col-sm-12">
+                                    {{-- <div class="col-lg-4 col-md-6 col-sm-12">
                                         <label>Employee</label>
                                         <select id="employeeSelect" class="form-control" name="employee_id">
                                             <option value="">Select Employee</option>
@@ -58,7 +58,7 @@
                                                 </option>
                                             @endforeach
                                         </select>
-                                    </div>
+                                    </div> --}}
 
                                     <div class="col-lg-4 col-md-6 col-sm-12">
                                         <div class="input-block mb-3">
@@ -106,8 +106,8 @@
 
                                     <div class="col-lg-4 col-md-6 col-sm-12">
                                         <div class="input-block mb-3">
-                                            <label>Remarks </label>
-                                            <textarea name="remarks" class="form-control" placeholder="Enter Remarks" required>{{ old('remarks') }}</textarea>
+                                            <label>Remarks/Notes </label>
+                                            <textarea name="remarks" class="form-control" placeholder="Enter Remarks">{{ old('remarks') }}</textarea>
                                         </div>
                                     </div>
 

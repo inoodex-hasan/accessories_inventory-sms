@@ -1,3 +1,0 @@
-[08-Feb-2026 19:26:53 Asia/Dhaka] PHP Fatal error:  Cannot redeclare App\Models\Sale::customer() in /home/ibravphe/sms.inoodex.com/app/Models/Sale.php on line 85
-[08-Feb-2026 19:27:59 Asia/Dhaka] PHP Fatal error:  Cannot redeclare App\Models\Sale::customer() in /home/ibravphe/sms.inoodex.com/app/Models/Sale.php on line 85
-[08-Feb-2026 19:28:09 Asia/Dhaka] PHP Fatal error:  Cannot redeclare App\Models\Sale::customer() in /home/ibravphe/sms.inoodex.com/app/Models/Sale.php on line 85

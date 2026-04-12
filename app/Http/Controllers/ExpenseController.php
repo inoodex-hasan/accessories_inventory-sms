@@ -18,6 +18,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Mail;
 use App\Models\ExpenseCategory;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class ExpenseController extends Controller
 {
@@ -25,33 +26,35 @@ class ExpenseController extends Controller
 
     public function index(Request $request)
     {
-        // Start the query on daily_expenses, joining to categories only:
-        $query = DailyExpense::leftJoin('expense_categories', 'expense_categories.id', '=', 'daily_expenses.expense_category_id');
+        $expenseTable = (new DailyExpense())->getTable();
+
+        // Start the query on the actual expense table, joining to categories only.
+        $query = DailyExpense::leftJoin('expense_categories', 'expense_categories.id', '=', $expenseTable . '.expense_category_id');
 
         // Date filtering
         $defaultFilter = true;
         if ($request->from && $request->to) {
             $from = date('Y-m-d 00:00:00', strtotime($request->from));
             $to   = date('Y-m-d 23:59:59', strtotime($request->to));
-            $query->whereBetween('daily_expenses.created_at', [$from, $to]);
+            $query->whereBetween($expenseTable . '.created_at', [$from, $to]);
             $defaultFilter = false;
         }
 
         // Spend method filter
         if ($request->spend_method) {
-            $query->where('daily_expenses.spend_method', $request->spend_method);
+            $query->where($expenseTable . '.spend_method', $request->spend_method);
             $defaultFilter = false;
         }
 
         // Expense category filter
         if ($request->expense_category_id) {
-            $query->where('daily_expenses.expense_category_id', $request->expense_category_id);
+            $query->where($expenseTable . '.expense_category_id', $request->expense_category_id);
             $defaultFilter = false;
         }
 
         // Remarks search
         if ($request->key) {
-            $query->where('daily_expenses.remarks', 'like', '%' . $request->key . '%');
+            $query->where($expenseTable . '.remarks', 'like', '%' . $request->key . '%');
             $defaultFilter = false;
         }
 
@@ -59,16 +62,16 @@ class ExpenseController extends Controller
         if ($defaultFilter) {
             $startOfMonth = now()->startOfMonth()->startOfDay();
             $endOfMonth   = now()->endOfMonth()->endOfDay();
-            $query->whereBetween('daily_expenses.created_at', [$startOfMonth, $endOfMonth]);
+            $query->whereBetween($expenseTable . '.created_at', [$startOfMonth, $endOfMonth]);
         }
 
         // Select what we need
         $dailyExpense = $query
             ->select(
-                'daily_expenses.*',
+                $expenseTable . '.*',
                 'expense_categories.name as category_name'
             )
-            ->orderBy('daily_expenses.id', 'desc')
+            ->orderBy($expenseTable . '.id', 'desc')
             ->get();
 
         // Pull only the active categories for the filter dropdown
@@ -93,17 +96,21 @@ class ExpenseController extends Controller
      */
     public function create()
     {
+            $hasEmployeesTable = Schema::hasTable('employees');
+
             $users = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
                 ->leftJoin('roles', 'model_has_roles.role_id', '=', 'roles.id')
                 ->select('users.*', 'roles.name as roleName')
                 ->orderBy('users.id', 'desc')
                 ->get();
 
-            $employees = Employee::where('status', 'active')->get();
+            $employees = $hasEmployeesTable
+                ? Employee::where('status', 'active')->get()
+                : collect();
 
             $categories = ExpenseCategory::all();
 
-            return view('frontend.pages.expense.create', compact('users', 'categories', 'employees'));
+            return view('frontend.pages.expense.create', compact('users', 'categories', 'employees', 'hasEmployeesTable'));
     }
 
 
@@ -146,8 +153,10 @@ class ExpenseController extends Controller
 
   public function store(Request $request)
 {
+    $hasEmployeesTable = Schema::hasTable('employees');
+
     $request->validate([
-        'employee_id' => 'required|exists:employees,id',
+        'employee_id' => $hasEmployeesTable ? 'nullable|exists:employees,id' : 'nullable',
         'date' => 'required|date',
         'amount' => 'required|numeric',
         'spend_method' => 'required|in:cash,card,bank_transfer',
@@ -186,14 +195,17 @@ class ExpenseController extends Controller
     public function edit(string $id)
     {
         $expense = DailyExpense::where('id', $id)->first();        
+        $hasEmployeesTable = Schema::hasTable('employees');
         $users = User::leftJoin('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
             ->leftJoin('roles', 'model_has_roles.role_id', '=', 'roles.id')
             ->select('users.*', 'roles.name as roleName')
             ->orderBy('users.id', 'desc')
             ->get();
-        $employees = Employee::where('status', 'active')->get();
+        $employees = $hasEmployeesTable
+            ? Employee::where('status', 'active')->get()
+            : collect();
         $categories = ExpenseCategory::where('status', 1)->orderBy('name')->get();
-        return view('frontend.pages.expense.edit', compact('users', 'expense', 'categories', 'employees'));
+        return view('frontend.pages.expense.edit', compact('users', 'expense', 'categories', 'employees', 'hasEmployeesTable'));
 
     }
 
@@ -204,6 +216,7 @@ class ExpenseController extends Controller
     {
         $attributes = $request->all();
         $rules = [
+            'employee_id'         => Schema::hasTable('employees') ? 'nullable|exists:employees,id' : 'nullable',
             'date'                => 'required|date',
             'expense_category_id' => 'required|exists:expense_categories,id',
             'amount'              => 'required|numeric|min:0.01',
@@ -223,6 +236,7 @@ class ExpenseController extends Controller
         $expense = DailyExpense::findOrFail($id);
 
         // Update the expense details
+        $expense->employee_id         = $request->employee_id;
         $expense->date                = $request->date;
         $expense->expense_category_id = $request->expense_category_id;
         $expense->amount              = $request->amount;

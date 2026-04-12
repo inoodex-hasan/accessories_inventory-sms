@@ -9,15 +9,15 @@
                     <p class="text-muted mb-0">Manage sales, expenses, and purchases from one place.</p>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
-                    <a href="{{ route('sales.create') }}" class="btn btn-primary">
+                    {{-- <a href="{{ route('sales.create') }}" class="btn btn-primary">
                         <i class="fa fa-plus-circle me-2"></i>Add Sale
-                    </a>
+                    </a> --}}
                     <a href="{{ route('dailyExpenses.create') }}" class="btn btn-outline-danger">
                         <i class="fa fa-plus-circle me-2"></i>Add Expense
                     </a>
-                    <a href="{{ route('purchase.create') }}" class="btn btn-outline-success">
+                    {{-- <a href="{{ route('purchase.create') }}" class="btn btn-outline-success">
                         <i class="fa fa-plus-circle me-2"></i>Add Purchase
-                    </a>
+                    </a> --}}
                 </div>
             </div>
         </div>
@@ -102,7 +102,8 @@
                     <div class="card-body">
                         <p class="text-muted mb-2">Purchase Payment</p>
                         <h5 class="mb-1 text-primary">{{ number_format((float) $summary['purchase_paid_total'], 2) }}</h5>
-                        <small class="text-muted">Due: {{ number_format((float) $summary['purchase_due_total'], 2) }}</small>
+                        <small class="text-muted">Due:
+                            {{ number_format((float) $summary['purchase_due_total'], 2) }}</small>
                     </div>
                 </div>
             </div>
@@ -172,7 +173,8 @@
                                         <tr>
                                             <td>{{ optional($purchase->created_at)->format('d M Y') }}</td>
                                             <td>{{ $purchase->purchase_no }}</td>
-                                            <td class="text-end">{{ number_format((float) $purchase->total_price, 2) }}</td>
+                                            <td class="text-end">{{ number_format((float) $purchase->total_price, 2) }}
+                                            </td>
                                         </tr>
                                     @empty
                                         <tr>

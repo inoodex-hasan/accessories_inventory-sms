@@ -1,4 +1,49 @@
-@extends('layouts.app')
+@extends('frontend.layouts.app')
+
+@push('styles')
+    <script>
+        // Initialize sessionStorage to prevent layout.js from triggering reloads
+        (function() {
+            try {
+                if (!sessionStorage.getItem('defaultAttribute')) {
+                    var attrs = document.documentElement.attributes;
+                    var attrObj = {};
+                    Object.entries(attrs).forEach(function(attr) {
+                        if (attr[1] && attr[1].nodeName && attr[1].nodeName !== 'undefined') {
+                            attrObj[attr[1].nodeName] = attr[1].nodeValue;
+                        }
+                    });
+                    sessionStorage.setItem('defaultAttribute', JSON.stringify(attrObj));
+                }
+            } catch (e) {
+                console.warn('SessionStorage initialization failed:', e);
+            }
+        })();
+    </script>
+@endpush
+
+@push('scripts')
+    <script>
+        // Clear any corrupted sessionStorage that might cause page reloads
+        (function() {
+            try {
+                // Initialize sessionStorage if not present to prevent layout.js reload trigger
+                if (!sessionStorage.getItem('defaultAttribute')) {
+                    var attrs = document.documentElement.attributes;
+                    var attrObj = {};
+                    Object.entries(attrs).forEach(function(attr) {
+                        if (attr[1] && attr[1].nodeName && attr[1].nodeName !== 'undefined') {
+                            attrObj[attr[1].nodeName] = attr[1].nodeValue;
+                        }
+                    });
+                    sessionStorage.setItem('defaultAttribute', JSON.stringify(attrObj));
+                }
+            } catch (e) {
+                console.warn('SessionStorage not available:', e);
+            }
+        })();
+    </script>
+@endpush
 
 @section('content')
     <div class="container-fluid mt-5">
@@ -342,15 +387,7 @@
                         </form>
 
                         <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                console.log('Script loaded - checking for duplicates');
-                                if (window.billFormHandlerLoaded) {
-                                    console.error('WARNING: Script already loaded!');
-                                    return;
-                                }
-                                window.billFormHandlerLoaded = true;
-
-                                // Bank and Company data from PHP
+                            (function() {
                                 const bankDetails = @json($bankDetails);
                                 const companyDetails = @json($companyDetails);
 
@@ -362,364 +399,264 @@
                                 const useDefaultTerms = document.getElementById('use_default_terms');
                                 const termsTextarea = document.getElementById('terms_conditions');
                                 const billForm = document.getElementById('billForm');
-
-                                // Bank and Company select elements
                                 const bankSelect = document.getElementById('bank_detail_id');
                                 const companySelect = document.getElementById('company_detail_id');
 
-                                // Default terms and conditions
                                 const defaultTerms = ` The products come with a 1-year limited warranty. Please note that the warranty does not cover physical damage or burn cases.
 The delivered products & accessories will not be changeable after use.
  The party will pay by Cash/ an account Payee Cheque/DD/Pay Order in favor of our company with a work order.
 Govt. VAT & TAX: Prices are including of all kinds of TAX & VAT as per government rule.`;
 
-                                // Set default terms
                                 termsTextarea.value = defaultTerms;
 
-                                // Get the base URL for API calls
-                                const baseUrl = window.location.origin;
-
-                                // Store loaded data globally so it persists
                                 let loadedSalesData = null;
                                 let loadedProjectsData = null;
                                 let formSubmitted = false;
 
-                                // Initialize bank and company previews
+                                // ── Previews ──────────────────────────────────────────────────────────────
                                 updateBankPreview();
                                 updateCompanyPreview();
-
-                                // Bank selection change handler
-                                bankSelect.addEventListener('change', function() {
-                                    updateBankPreview();
-                                });
-
-                                // Company selection change handler
-                                companySelect.addEventListener('change', function() {
-                                    updateCompanyPreview();
-                                });
+                                bankSelect.addEventListener('change', updateBankPreview);
+                                companySelect.addEventListener('change', updateCompanyPreview);
 
                                 function updateBankPreview() {
-                                    const selectedBankId = bankSelect.value;
-                                    const selectedBank = bankDetails.find(bank => bank.id == selectedBankId);
-
-                                    if (selectedBank) {
-                                        document.getElementById('preview-account-name').textContent = selectedBank.account_name;
-                                        document.getElementById('preview-bank-name').textContent = selectedBank.bank_name;
-                                        document.getElementById('preview-branch').textContent = selectedBank.branch;
-                                        document.getElementById('preview-account-number').textContent = selectedBank.account_number;
-                                        document.getElementById('preview-account-type').textContent = selectedBank.account_type;
-                                        document.getElementById('preview-routing-number').textContent = selectedBank.routing_number ||
-                                            '-';
-                                    } else {
-                                        document.getElementById('preview-account-name').textContent = '-';
-                                        document.getElementById('preview-bank-name').textContent = '-';
-                                        document.getElementById('preview-branch').textContent = '-';
-                                        document.getElementById('preview-account-number').textContent = '-';
-                                        document.getElementById('preview-account-type').textContent = '-';
-                                        document.getElementById('preview-routing-number').textContent = '-';
-                                    }
+                                    const b = bankDetails.find(x => x.id == bankSelect.value);
+                                    document.getElementById('preview-account-name').textContent = b?.account_name ?? '-';
+                                    document.getElementById('preview-bank-name').textContent = b?.bank_name ?? '-';
+                                    document.getElementById('preview-branch').textContent = b?.branch ?? '-';
+                                    document.getElementById('preview-account-number').textContent = b?.account_number ?? '-';
+                                    document.getElementById('preview-account-type').textContent = b?.account_type ?? '-';
+                                    document.getElementById('preview-routing-number').textContent = b?.routing_number ?? '-';
                                 }
 
                                 function updateCompanyPreview() {
-                                    const selectedCompanyId = companySelect.value;
-                                    const selectedCompany = companyDetails.find(company => company.id == selectedCompanyId);
-
-                                    if (selectedCompany) {
-                                        document.getElementById('preview-company-name').textContent = selectedCompany.name;
-                                        document.getElementById('preview-signatory-name').textContent = selectedCompany.signatory_name;
-                                        document.getElementById('preview-signatory-designation').textContent = selectedCompany
-                                            .signatory_designation;
-                                        document.getElementById('preview-company-phone').textContent = selectedCompany.phone || '-';
-                                        document.getElementById('preview-company-email').textContent = selectedCompany.email || '-';
-                                        document.getElementById('preview-company-website').textContent = selectedCompany.website || '-';
-                                        document.getElementById('preview-company-address').textContent = selectedCompany.address || '-';
-                                    } else {
-                                        document.getElementById('preview-company-name').textContent = '-';
-                                        document.getElementById('preview-signatory-name').textContent = '-';
-                                        document.getElementById('preview-signatory-designation').textContent = '-';
-                                        document.getElementById('preview-company-phone').textContent = '-';
-                                        document.getElementById('preview-company-email').textContent = '-';
-                                        document.getElementById('preview-company-website').textContent = '-';
-                                        document.getElementById('preview-company-address').textContent = '-';
-                                    }
+                                    const c = companyDetails.find(x => x.id == companySelect.value);
+                                    document.getElementById('preview-company-name').textContent = c?.name ?? '-';
+                                    document.getElementById('preview-signatory-name').textContent = c?.signatory_name ?? '-';
+                                    document.getElementById('preview-signatory-designation').textContent = c?.signatory_designation ?? '-';
+                                    document.getElementById('preview-company-phone').textContent = c?.phone ?? '-';
+                                    document.getElementById('preview-company-email').textContent = c?.email ?? '-';
+                                    document.getElementById('preview-company-website').textContent = c?.website ?? '-';
+                                    document.getElementById('preview-company-address').textContent = c?.address ?? '-';
                                 }
 
-                                // Bill type change handler - FIXED
+                                // ── Bill type ─────────────────────────────────────────────────────────────
                                 billTypeSelect.addEventListener('change', function() {
-                                    const billType = this.value;
-                                    console.log('Bill type changed to:', billType);
-
-                                    // Clear previous content
                                     dynamicSelection.innerHTML = '';
                                     autoInfoSection.style.display = 'none';
                                     clearItems();
-
-                                    // Reset hidden fields
                                     document.getElementById('selected_sale_id').value = '';
                                     document.getElementById('selected_project_id').value = '';
-
-                                    if (billType === 'sale') {
-                                        console.log('Showing sales selection');
-                                        showSalesSelection();
-                                    } else if (billType === 'project') {
-                                        console.log('Showing projects selection');
-                                        showProjectsSelection();
-                                    } else {
-                                        console.log('No bill type selected');
-                                    }
+                                    if (this.value === 'sale') showSalesSelection();
+                                    else if (this.value === 'project') showProjectsSelection();
                                 });
 
-                                // Use default terms checkbox handler
                                 useDefaultTerms.addEventListener('change', function() {
-                                    if (this.checked) {
-                                        termsTextarea.value = defaultTerms;
-                                    } else {
-                                        termsTextarea.value = '';
-                                    }
+                                    termsTextarea.value = this.checked ? defaultTerms : '';
                                 });
 
+                                // ── Sales ─────────────────────────────────────────────────────────────────
                                 function showSalesSelection() {
-                                    console.log('Loading sales data...');
+                                    dynamicSelection.innerHTML = `
+            <div class="form-group">
+                <label class="form-label">Select Sale *</label>
+                <select class="form-control" name="sale_id" id="sale_select" required>
+                    <option value="">Loading sales…</option>
+                </select>
+            </div>`;
 
-                                    let html = `
-                <div class="form-group">
-                    <label class="form-label">Select Sale *</label>
-                    <select class="form-control" name="sale_id" id="sale_select" required>
-                        <option value="">Select a Sale</option>
-                    </select>
-                </div>
-            `;
-                                    dynamicSelection.innerHTML = html;
+                                    if (loadedSalesData) {
+                                        populateSalesSelect(loadedSalesData);
+                                        return;
+                                    }
 
-                                    fetch(`${baseUrl}/get-sales`)
-                                        .then(response => {
-                                            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                                            return response.json();
+                                    fetch('/bills/get-sales', {
+                                            headers: {
+                                                'X-Requested-With': 'XMLHttpRequest'
+                                            }
+                                        })
+                                        .then(r => {
+                                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                                            return r.json();
                                         })
                                         .then(data => {
-                                            console.log('Sales API Response:', data);
                                             loadedSalesData = data;
                                             populateSalesSelect(data);
                                         })
-                                        .catch(error => {
-                                            console.error('Error loading sales:', error);
-                                            document.getElementById('sale_select').innerHTML =
-                                                '<option value="">Error loading sales</option>';
+                                        .catch(err => {
+                                            console.error('Error loading sales:', err);
+                                            const sel = document.getElementById('sale_select');
+                                            if (sel) sel.innerHTML = '<option value="">Error loading sales</option>';
                                         });
                                 }
 
                                 function populateSalesSelect(data) {
                                     const select = document.getElementById('sale_select');
+                                    if (!select) return;
 
-                                    if (data.sales && data.sales.length > 0) {
-                                        select.innerHTML = '<option value="">Select a Sale</option>';
+                                    const invSales = (data.sales || []).filter(s => s.order_no?.startsWith('INV-'));
 
-                                        console.log('All sales from API:', data.sales);
-
-                                        // Filter only INV-* orders
-                                        const invSales = data.sales.filter(sale => {
-                                            const isInv = sale.order_no && sale.order_no.startsWith('INV-');
-                                            console.log(`Sale ${sale.id}: ${sale.order_no} -> INV: ${isInv}`);
-                                            return isInv;
-                                        });
-
-                                        console.log('Filtered INV sales:', invSales);
-
-                                        if (invSales.length > 0) {
-                                            invSales.forEach(sale => {
-                                                const customerName = sale.customer?.name || 'Unknown Customer';
-                                                const displayText = `${sale.order_no} - ${customerName}`;
-                                                select.innerHTML += `<option value="${sale.id}">${displayText}</option>`;
-                                            });
-                                            console.log(`Displayed ${invSales.length} INV sales`);
-                                        } else {
-                                            select.innerHTML = '<option value="">No invoice sales found</option>';
-                                            console.warn('No INV-* sales found');
-                                        }
-
-                                        select.addEventListener('change', function() {
-                                            const saleId = this.value;
-                                            if (saleId) {
-                                                const sale = invSales.find(s => s.id == saleId);
-                                                if (sale) {
-                                                    autoFillSaleData(sale);
-                                                } else {
-                                                    console.error('Sale not found:', saleId);
-                                                }
-                                            } else {
-                                                autoInfoSection.style.display = 'none';
-                                                clearItems();
-                                            }
-                                        });
-                                    } else {
-                                        select.innerHTML = '<option value="">No sales found</option>';
+                                    if (!invSales.length) {
+                                        select.innerHTML = '<option value="">No invoice sales found</option>';
+                                        return;
                                     }
+
+                                    select.innerHTML = '<option value="">Select a Sale</option>';
+                                    invSales.forEach(s => {
+                                        const name = s.customer?.name ?? 'Unknown Customer';
+                                        select.innerHTML += `<option value="${s.id}">${s.order_no} - ${name}</option>`;
+                                    });
+
+                                    select.addEventListener('change', function() {
+                                        const sale = invSales.find(s => s.id == this.value);
+                                        if (sale) autoFillSaleData(sale);
+                                        else {
+                                            autoInfoSection.style.display = 'none';
+                                            clearItems();
+                                        }
+                                    });
                                 }
 
+                                // ── Projects ──────────────────────────────────────────────────────────────
                                 function showProjectsSelection() {
-                                    console.log('Loading projects data...');
-
-                                    let html = `
-                <div class="form-group">
-                    <label class="form-label">Select Project *</label>
-                    <select class="form-control" name="project_id" id="project_select" required>
-                        <option value="">Select a Project</option>
-                    </select>
-                </div>
-            `;
-                                    dynamicSelection.innerHTML = html;
+                                    dynamicSelection.innerHTML = `
+            <div class="form-group">
+                <label class="form-label">Select Project *</label>
+                <select class="form-control" name="project_id" id="project_select" required>
+                    <option value="">Loading projects…</option>
+                </select>
+            </div>`;
 
                                     if (loadedProjectsData) {
                                         populateProjectsSelect(loadedProjectsData);
-                                    } else {
-                                        fetch(`${baseUrl}/get-projects`)
-                                            .then(response => {
-                                                if (!response.ok) {
-                                                    console.error('Projects API error:', response.status);
-                                                    throw new Error(`HTTP error! status: ${response.status}`);
-                                                }
-                                                return response.json();
-                                            })
-                                            .then(data => {
-                                                console.log('Projects API Response:', data);
-                                                loadedProjectsData = data;
-                                                populateProjectsSelect(data);
-                                            })
-                                            .catch(error => {
-                                                console.error('Error loading projects:', error);
-                                                document.getElementById('project_select').innerHTML =
-                                                    '<option value="">Error loading projects</option>';
-                                            });
+                                        return;
                                     }
+
+                                    fetch('/bills/get-projects', {
+                                            headers: {
+                                                'X-Requested-With': 'XMLHttpRequest'
+                                            }
+                                        })
+                                        .then(r => {
+                                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                                            return r.json();
+                                        })
+                                        .then(data => {
+                                            loadedProjectsData = data;
+                                            populateProjectsSelect(data);
+                                        })
+                                        .catch(err => {
+                                            console.error('Error loading projects:', err);
+                                            const sel = document.getElementById('project_select');
+                                            if (sel) sel.innerHTML = '<option value="">Error loading projects</option>';
+                                        });
                                 }
 
                                 function populateProjectsSelect(data) {
                                     const select = document.getElementById('project_select');
-                                    console.log('Populating projects select with:', data);
+                                    if (!select) return;
 
-                                    if (data.projects && data.projects.length > 0) {
-                                        select.innerHTML = '<option value="">Select a Project</option>';
-
-                                        data.projects.forEach(project => {
-                                            const clientName = project.client?.name || project.client_name || 'Unknown Client';
-                                            select.innerHTML +=
-                                                `<option value="${project.id}">${project.name} - ${clientName}</option>`;
-                                        });
-
-                                        select.addEventListener('change', function() {
-                                            const projectId = this.value;
-                                            if (projectId) {
-                                                const project = data.projects.find(p => p.id == projectId);
-                                                console.log('Selected project:', project);
-                                                autoFillProjectData(project);
-                                            } else {
-                                                autoInfoSection.style.display = 'none';
-                                                clearItems();
-                                            }
-                                        });
-                                    } else {
+                                    const projects = data.projects || [];
+                                    if (!projects.length) {
                                         select.innerHTML = '<option value="">No projects found</option>';
-                                        console.log('No projects data found');
+                                        return;
                                     }
+
+                                    select.innerHTML = '<option value="">Select a Project</option>';
+                                    projects.forEach(p => {
+                                        const client = p.client?.name ?? p.client_name ?? 'Unknown Client';
+                                        select.innerHTML += `<option value="${p.id}">${p.name} - ${client}</option>`;
+                                    });
+
+                                    select.addEventListener('change', function() {
+                                        const project = projects.find(p => p.id == this.value);
+                                        if (project) autoFillProjectData(project);
+                                        else {
+                                            autoInfoSection.style.display = 'none';
+                                            clearItems();
+                                        }
+                                    });
                                 }
 
+                                // ── Auto-fill ─────────────────────────────────────────────────────────────
                                 function autoFillSaleData(sale) {
-                                    console.log('Auto-filling sale data:', sale);
                                     document.getElementById('selected_sale_id').value = sale.id;
                                     document.getElementById('selected_project_id').value = '';
-
-                                    // Auto-fill client information if available
                                     if (sale.customer) {
-                                        document.getElementById('client_name').value = sale.customer.name || '';
-                                        document.getElementById('client_address').value = sale.customer.address || '';
+                                        document.getElementById('client_name').value = sale.customer.name ?? '';
+                                        document.getElementById('client_address').value = sale.customer.address ?? '';
                                     }
-
-                                    document.getElementById('info-title').innerHTML = 'Sale Information';
-                                    document.getElementById('detail-reference').textContent = sale.order_no || 'N/A';
-                                    document.getElementById('detail-date').textContent = sale.date || 'N/A';
-                                    document.getElementById('detail-amount').textContent = parseFloat(sale.total_amount || 0).toFixed(
-                                        2);
-                                    document.getElementById('detail-due').textContent = parseFloat(sale.due_payment || 0).toFixed(2);
-
+                                    document.getElementById('info-title').textContent = 'Sale Information';
+                                    document.getElementById('detail-reference').textContent = sale.order_no ?? 'N/A';
+                                    document.getElementById('detail-date').textContent = sale.date ?? 'N/A';
+                                    document.getElementById('detail-amount').textContent = parseFloat(sale.total_amount ?? 0).toFixed(2);
+                                    document.getElementById('detail-due').textContent = parseFloat(sale.due_payment ?? 0).toFixed(2);
                                     autoInfoSection.style.display = 'block';
-                                    populateItems(sale.items || [], 'sale');
+                                    populateItems(sale.items || []);
                                 }
 
                                 function autoFillProjectData(project) {
-                                    console.log('Auto-filling project data:', project);
                                     document.getElementById('selected_project_id').value = project.id;
                                     document.getElementById('selected_sale_id').value = '';
-
-                                    // Auto-fill client information if available
                                     if (project.client) {
-                                        document.getElementById('client_name').value = project.client.name || '';
-                                        document.getElementById('client_address').value = project.client.address || '';
+                                        document.getElementById('client_name').value = project.client.name ?? '';
+                                        document.getElementById('client_address').value = project.client.address ?? '';
                                     }
-
-                                    document.getElementById('info-title').innerHTML = 'Project Information';
-                                    document.getElementById('detail-reference').textContent = project.reference || project.name ||
-                                        'N/A';
-                                    document.getElementById('detail-date').textContent = project.date || 'N/A';
-                                    document.getElementById('detail-amount').textContent = parseFloat(project.total_amount || 0)
-                                        .toFixed(2);
-                                    document.getElementById('detail-due').textContent = parseFloat(project.due_payment || 0).toFixed(2);
-
+                                    document.getElementById('info-title').textContent = 'Project Information';
+                                    document.getElementById('detail-reference').textContent = project.reference ?? project.name ?? 'N/A';
+                                    document.getElementById('detail-date').textContent = project.date ?? 'N/A';
+                                    document.getElementById('detail-amount').textContent = parseFloat(project.total_amount ?? 0).toFixed(2);
+                                    document.getElementById('detail-due').textContent = parseFloat(project.due_payment ?? 0).toFixed(2);
                                     autoInfoSection.style.display = 'block';
-                                    populateItems(project.items || [], 'project');
+                                    populateItems(project.items || []);
                                 }
 
-                                function populateItems(items, type) {
+                                // ── Items ─────────────────────────────────────────────────────────────────
+                                function populateItems(items) {
                                     noItemsMessage.style.display = 'none';
                                     itemsContainer.innerHTML = '';
-
                                     items.forEach((item, index) => {
-                                        const totalPrice = parseFloat(item.total || (item.quantity * item.unit_price) || 0)
+                                        const total = parseFloat(item.total ?? ((item.quantity ?? 0) * (item.unit_price ?? 0)))
                                             .toFixed(2);
-                                        const itemHtml = `
-                    <div class="item-card card mb-3">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label class="form-label">Item Description *</label>
-                                        <textarea class="form-control item-description" name="items[${index}][description]" rows="4" required readonly>${item.description || item.name || 'No description'}</textarea>
-                                    </div>
+                                        itemsContainer.innerHTML += `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Item Description *</label>
+                                    <textarea class="form-control" name="items[${index}][description]" rows="4" required readonly>${item.description ?? item.name ?? ''}</textarea>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Quantity *</label>
-                                        <input type="number" class="form-control item-quantity" 
-                                            name="items[${index}][quantity]" value="${item.quantity || 1}" min="1" required readonly>
-                                    </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label">Quantity *</label>
+                                    <input type="number" class="form-control" name="items[${index}][quantity]" value="${item.quantity ?? 1}" min="1" required readonly>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Unit</label>
-                                        <input type="text" class="form-control" name="items[${index}][unit]" value="${item.unit || 'Piece'}" readonly>
-                                    </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label">Unit</label>
+                                    <input type="text" class="form-control" name="items[${index}][unit]" value="${item.unit ?? 'Piece'}" readonly>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Unit Price *</label>
-                                        <input type="number" class="form-control item-unit-price" 
-                                            name="items[${index}][unit_price]" value="${item.unit_price || item.price || 0}" step="0.01" readonly>
-                                    </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label">Unit Price *</label>
+                                    <input type="number" class="form-control" name="items[${index}][unit_price]" value="${item.unit_price ?? item.price ?? 0}" step="0.01" readonly>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label class="form-label">Total</label>
-                                        <input type="text" class="form-control item-total" 
-                                            value="${totalPrice}" readonly>
-                                        <input type="hidden" name="items[${index}][total]" value="${totalPrice}">
-                                    </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label">Total</label>
+                                    <input type="text" class="form-control" value="${total}" readonly>
+                                    <input type="hidden" name="items[${index}][total]" value="${total}">
                                 </div>
                             </div>
                         </div>
                     </div>
-                `;
-                                        itemsContainer.innerHTML += itemHtml;
+                </div>`;
                                     });
-
                                     document.getElementById('items-count').textContent = items.length + ' item(s)';
                                     updateTotals(items);
                                 }
@@ -732,138 +669,103 @@ Govt. VAT & TAX: Prices are including of all kinds of TAX & VAT as per governmen
                                 }
 
                                 function updateTotals(items) {
-                                    const subtotal = items.reduce((sum, item) => sum + parseFloat(item.total || 0), 0);
+                                    const subtotal = items.reduce((sum, item) => sum + parseFloat(item.total ?? 0), 0);
                                     document.getElementById('subtotal').value = subtotal;
                                     document.getElementById('total_amount').value = subtotal;
                                 }
 
-                                // Form submission handler
-                                function handleFormSubmit(e) {
+                                // ── Form submit ───────────────────────────────────────────────────────────
+                                // Prevent ALL native form submissions
+                                billForm.addEventListener('submit', function(e) {
                                     e.preventDefault();
-                                    e.stopImmediatePropagation();
+                                    return false;
+                                });
 
-                                    console.log('Form submit triggered');
+                                // Handle via button click only
+                                document.querySelector('#billForm button[type="submit"]').addEventListener('click', function() {
+                                    if (formSubmitted) return;
 
-                                    if (formSubmitted) {
-                                        console.log('BLOCKED: Form already submitting');
-                                        return false;
-                                    }
-
-                                    // Validate required fields
-                                    const billType = document.getElementById('bill_type').value;
-                                    const clientName = document.getElementById('client_name').value;
-                                    const clientAddress = document.getElementById('client_address').value;
-                                    const termsConditions = document.getElementById('terms_conditions').value;
-                                    const bankDetailId = document.getElementById('bank_detail_id').value;
-                                    const companyDetailId = document.getElementById('company_detail_id').value;
-
-                                    if (!billType) {
-                                        alert('Please select bill type');
-                                        return false;
-                                    }
-
-                                    if (!clientName.trim()) {
-                                        alert('Please enter client/company name');
-                                        return false;
-                                    }
-
-                                    if (!clientAddress.trim()) {
-                                        alert('Please enter client address');
-                                        return false;
-                                    }
-
-                                    if (!termsConditions.trim()) {
-                                        alert('Please enter terms and conditions');
-                                        return false;
-                                    }
-
-                                    if (!bankDetailId) {
-                                        alert('Please select a bank account');
-                                        return false;
-                                    }
-
-                                    if (!companyDetailId) {
-                                        alert('Please select a company');
-                                        return false;
+                                    const checks = [
+                                        [!billTypeSelect.value, 'Please select a bill type'],
+                                        [!document.getElementById('client_name').value.trim(),
+                                            'Please enter client/company name'
+                                        ],
+                                        [!document.getElementById('client_address').value.trim(),
+                                            'Please enter client address'
+                                        ],
+                                        [!document.getElementById('terms_conditions').value.trim(),
+                                            'Please enter terms and conditions'
+                                        ],
+                                        [!bankSelect.value, 'Please select a bank account'],
+                                        [!companySelect.value, 'Please select a company'],
+                                    ];
+                                    for (const [fail, msg] of checks) {
+                                        if (fail) {
+                                            alert(msg);
+                                            return;
+                                        }
                                     }
 
                                     formSubmitted = true;
+                                    const btn = this;
+                                    const originalText = btn.innerHTML;
+                                    btn.disabled = true;
+                                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF…';
 
-                                    const formData = new FormData(this);
-                                    const submitBtn = this.querySelector('button[type="submit"]');
-
-                                    const originalText = submitBtn.innerHTML;
-                                    submitBtn.disabled = true;
-                                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
-
-                                    console.log('Starting form submission...');
-
-                                    fetch(this.action, {
+                                    fetch(billForm.action, {
                                             method: 'POST',
-                                            body: formData,
+                                            body: new FormData(billForm),
                                             headers: {
                                                 'X-Requested-With': 'XMLHttpRequest',
-                                            }
+                                                'Accept': 'application/json, application/pdf',
+                                            },
                                         })
                                         .then(response => {
-                                            if (!response.ok) throw new Error('Network response was not ok: ' + response.status);
-
-                                            const contentType = response.headers.get('content-type');
-                                            if (contentType && contentType.includes('application/pdf')) {
-                                                return response.blob().then(blob => {
-                                                    const url = window.URL.createObjectURL(blob);
-                                                    const a = document.createElement('a');
-                                                    a.style.display = 'none';
-                                                    a.href = url;
-
-                                                    const contentDisposition = response.headers.get('content-disposition');
-                                                    let filename = 'bill.pdf';
-                                                    if (contentDisposition) {
-                                                        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
-                                                        if (filenameMatch) filename = filenameMatch[1];
-                                                    }
-
-                                                    a.download = filename;
-                                                    document.body.appendChild(a);
-                                                    a.click();
-
-                                                    setTimeout(() => {
-                                                        window.URL.revokeObjectURL(url);
-                                                        document.body.removeChild(a);
-                                                        alert('PDF generated and downloaded successfully!');
-                                                        console.log('PDF download completed');
-                                                    }, 100);
-                                                });
-                                            } else {
-                                                return response.text().then(text => {
-                                                    throw new Error('Server returned an unexpected response');
+                                            if (response.status === 422) {
+                                                return response.json().then(data => {
+                                                    const msgs = Object.values(data.errors ?? {}).flat().join('\n');
+                                                    throw new Error('Validation errors:\n' + msgs);
                                                 });
                                             }
+                                            if (!response.ok) throw new Error('Server error: ' + response.status);
+
+                                            const ct = response.headers.get('content-type') ?? '';
+                                            if (!ct.includes('application/pdf'))
+                                                throw new Error('Server did not return a PDF. Check server logs.');
+
+                                            return response.blob().then(blob => {
+                                                const url = URL.createObjectURL(blob);
+                                                const a = document.createElement('a');
+                                                a.style.display = 'none';
+                                                a.href = url;
+                                                const match = (response.headers.get('content-disposition') ?? '').match(
+                                                    /filename="(.+?)"/);
+                                                a.download = match ? match[1] : 'bill.pdf';
+                                                document.body.appendChild(a);
+                                                a.click();
+                                                setTimeout(() => {
+                                                    URL.revokeObjectURL(url);
+                                                    a.remove();
+                                                }, 200);
+                                                alert('PDF downloaded successfully!');
+                                            });
                                         })
-                                        .catch(error => {
-                                            console.error('Error:', error);
-                                            alert('Error generating PDF: ' + error.message);
-                                            formSubmitted = false;
+                                        .catch(err => {
+                                            console.error(err);
+                                            alert(err.message);
                                         })
                                         .finally(() => {
-                                            submitBtn.disabled = false;
-                                            submitBtn.innerHTML = originalText;
-
+                                            btn.disabled = false;
+                                            btn.innerHTML = originalText;
                                             setTimeout(() => {
                                                 formSubmitted = false;
-                                                console.log('Form unlocked and ready for new submission');
-                                            }, 5000);
+                                            }, 3000);
                                         });
+                                });
 
-                                    return false;
-                                }
-
-                                billForm.removeEventListener('submit', handleFormSubmit);
-                                billForm.addEventListener('submit', handleFormSubmit);
-
-                                console.log('Form handler attached successfully');
-                            });
+                            }()); // immediately-invoked — no DOMContentLoaded, no global flags
                         </script>
+
                     </div>
                 </div>
             </div>

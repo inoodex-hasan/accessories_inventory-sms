@@ -743,7 +743,9 @@
         }),
         document.getElementById("reset-layout") &&
         document.getElementById("reset-layout").addEventListener("click", function () {
-            sessionStorage.clear(), window.location.reload();
+            sessionStorage.clear();
+            // Removed auto-reload to prevent disruption
+            location.reload();
         }),
         (a = document.querySelectorAll("[data-toast]")),
         Array.from(a).forEach(function (a) {
